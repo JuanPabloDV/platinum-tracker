@@ -90,6 +90,13 @@ export async function serverProgress(appid: number): Promise<ServerProgress> {
   };
 }
 
+/** IDs of the achievements this account still has to unlock. */
+export async function lockedAchievements(appid: number): Promise<Set<string>> {
+  const response = await steam.SteamClient.Apps.GetMyAchievementsForApp(String(appid));
+  const list: any[] = response?.data?.rgAchievements ?? [];
+  return new Set(list.filter(item => !item.bAchieved).map(item => String(item.strID)));
+}
+
 export interface GameAchievement { id: string; name: string; description: string }
 
 export async function englishAchievements(appid: number): Promise<GameAchievement[]> {
@@ -123,4 +130,33 @@ export function propsAbove(element: Element, depth: number, test: (props: any) =
     if (props && typeof props === 'object' && test(props)) return props;
   }
   return undefined;
+}
+
+// React keeps two copies of each fiber, and an element may point to the outdated
+// one. Going down from the root finds the copy that is on screen.
+function currentFiber(fiber: any): any {
+  const path: any[] = [];
+  for (let node = fiber; node; node = node.return) path.push(node);
+  let current = path.pop()?.stateNode?.current;
+  while (current && path.length) {
+    const target = path.pop();
+    current = current.child;
+    while (current && current !== target && current.alternate !== target) current = current.sibling;
+  }
+  return current;
+}
+
+/** True while an achievement row still says "hidden achievement". Clicking it reveals the name. */
+export function isConcealed(row: Element): boolean {
+  const pending = [currentFiber(fiberOf(row))?.child];
+  for (let seen = 0; pending.length && seen < 200;) {
+    const fiber = pending.pop();
+    if (!fiber) continue;
+    seen++;
+    const props = fiber.memoizedProps;
+    // achievement.hidden stays true after revealing; this component's own prop does not.
+    if (props?.achievement && 'forceVisible' in props) return props.hidden === true;
+    pending.push(fiber.sibling, fiber.child);
+  }
+  return false;
 }

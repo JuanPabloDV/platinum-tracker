@@ -1,7 +1,7 @@
 [plugin]
 id = "local.platinum-tracker"
 name = "Platinum Tracker"
-version = "0.2.0"
+version = "0.3.0"
 author = "Juan Pablo"
 description = "Platinum trophies in the Steam library list and PlayStation trophy grades on achievements."
 

@@ -12,6 +12,15 @@ local function app_id(value)
     return string.format("%.0f", id)
 end
 
+-- Hosts that asked us to slow down, and until when.
+local wait_until = {}
+
+local function retry_after(headers)
+    for name, value in pairs(headers or {}) do
+        if tostring(name):lower() == "retry-after" then return tonumber(value) or 3600 end
+    end
+end
+
 local function request(url, options)
     options = options or {}
     options.timeout = 15
@@ -19,14 +28,19 @@ local function request(url, options)
     options.verify_ssl = true
     options.user_agent = "PlatinumTracker"
     local host = url:match("^https://([^/]+)")
+    if (wait_until[host] or 0) > utils.time() then error(host .. " asked to wait") end
     local response, reason = http.request(url, options)
     if not response then error(host .. ": " .. tostring(reason)) end
+    if response.status == 429 or response.status == 503 then
+        local seconds = retry_after(response.headers)
+        if seconds then wait_until[host] = utils.time() + math.min(seconds, 86400) end
+    end
     if response.status ~= 200 then error(host .. " returned HTTP " .. tostring(response.status)) end
     if #response.body > MAX_PAGE then error(host .. " returned a response that is too large") end
     return response.body
 end
 
--- Cache files: release.json, trophies_<appid>.json and platinums_<steamid>.json
+-- Cache files: release.json, missable_<appid>.json, trophies_<appid>.json and platinums_<steamid>.json
 local function cache_path(name)
     if type(name) ~= "string" or #name > 40 or (name ~= "release" and not name:match("^%l+_%d+$")) then error("Invalid cache name") end
     local folder = millennium.steam_path() .. "/millennium/cache/platinum-tracker"
@@ -58,6 +72,13 @@ end
 function getPsnGamePage(slug)
     if type(slug) ~= "string" or #slug > 180 or not slug:match("^[a-z0-9][a-z0-9%-]+$") then error("Invalid PSN game") end
     return request("https://psntrophyleaders.com/game/view/" .. slug)
+end
+
+---@ffi
+---@param appid number
+---@return string
+function getSteamHuntersAchievements(appid)
+    return request("https://steamhunters.com/api/apps/" .. app_id(appid) .. "/achievements")
 end
 
 -- millennium.toml is bundled as an asset, so the version is written only there.
@@ -106,6 +127,8 @@ local defaults = {
     keepWithDlc = true,
     showDate = true,
     showGrades = true,
+    showMissable = true,
+    missableNotice = true,
     notifyUpdates = true,
 }
 

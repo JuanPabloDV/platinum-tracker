@@ -1,7 +1,9 @@
 import { useEffect, useState } from 'react';
-import { definePlugin, DialogButton, DropdownItem, Field, pluginConfig, subscribePluginConfig, ToggleField, usePluginConfig } from 'millennium';
+import { definePlugin, DialogButton, DropdownItem, Field, pluginConfig, subscribePluginConfig, toaster, ToggleField, usePluginConfig } from 'millennium';
+import { watchLaunches } from './missable';
 import { startPlatinums } from './platinums';
 import { defaults, withSetting, type Settings } from './settings';
+import { overviewOf } from './steam';
 import { textFor } from './text';
 import { openRelease, startUpdates } from './updates';
 import { startView } from './view';
@@ -24,7 +26,7 @@ function useSetting<T>(key: keyof Settings): [T | undefined, (value: T) => void]
   return [value, next => { apply(key, next); void setValue(next); }];
 }
 
-function Toggle({ name, label, description }: { name: 'keepWithDlc' | 'showDate' | 'showGrades' | 'notifyUpdates'; label: string; description: string }) {
+function Toggle({ name, label, description }: { name: Exclude<keyof Settings, 'badgeStyle' | 'minAchievements'>; label: string; description: string }) {
   const [value, setValue] = useSetting<boolean>(name);
   return <ToggleField label={label} description={description} checked={value !== false} onChange={setValue} />;
 }
@@ -53,6 +55,8 @@ function SettingsPanel() {
     <Toggle name="keepWithDlc" label={words.dlc} description={words.dlcInfo} />
     <Toggle name="showDate" label={words.date} description={words.dateInfo} />
     <Toggle name="showGrades" label={words.grades} description={words.gradesInfo} />
+    <Toggle name="showMissable" label={words.missable} description={words.missableInfo} />
+    <Toggle name="missableNotice" label={words.missableNotice} description={words.missableNoticeInfo} />
     <Toggle name="notifyUpdates" label={words.updates} description={words.updatesInfo} />
   </>;
 }
@@ -71,11 +75,14 @@ export default definePlugin(async () => {
   const view = startView({ settings: () => settings, text: () => text, recordOf: appid => platinums.recordOf(appid) });
   refresh = view.refresh;
   updates = startUpdates(() => settings.notifyUpdates, () => text);
+  const stopLaunches = watchLaunches(() => settings.missableNotice, (appid, count) => {
+    toaster.toast({ title: overviewOf(appid)?.display_name ?? 'Platinum Tracker', body: text.missableNotice(count), duration: 10000 });
+  });
   const unsubscribe = subscribePluginConfig(apply);
   return {
     title: 'Platinum Tracker',
     icon: <svg viewBox="0 0 24 24" width="16" height="16" fill="currentColor"><path d="M6 2h12v2h4v3a5 5 0 0 1-5 5 6 6 0 0 1-3.5 2.8V18H17v3H7v-3h3.5v-3.2A6 6 0 0 1 7 12a5 5 0 0 1-5-5V4h4z" /></svg>,
     content: <SettingsPanel />,
-    onDismount() { refresh = () => {}; unsubscribe(); platinums.stop(); view.stop(); updates?.stop(); updates = undefined; },
+    onDismount() { refresh = () => {}; unsubscribe(); stopLaunches(); platinums.stop(); view.stop(); updates?.stop(); updates = undefined; },
   };
 });
