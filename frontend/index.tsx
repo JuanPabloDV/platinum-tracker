@@ -1,16 +1,20 @@
-import { definePlugin, DropdownItem, pluginConfig, subscribePluginConfig, ToggleField, usePluginConfig } from 'millennium';
+import { useEffect, useState } from 'react';
+import { definePlugin, DialogButton, DropdownItem, Field, pluginConfig, subscribePluginConfig, ToggleField, usePluginConfig } from 'millennium';
 import { startPlatinums } from './platinums';
 import { defaults, withSetting, type Settings } from './settings';
 import { textFor } from './text';
+import { openRelease, startUpdates } from './updates';
 import { startView } from './view';
 
 let settings: Settings = defaults;
 let text = textFor('english');
 let refresh = () => {};
+let updates: ReturnType<typeof startUpdates> | undefined;
 
 function apply(key: string, value: unknown) {
   settings = withSetting(settings, key, value);
   refresh();
+  if (key === 'notifyUpdates') void updates?.check();
 }
 
 // Millennium saves a change made in the settings panel but does not send it to
@@ -20,9 +24,18 @@ function useSetting<T>(key: keyof Settings): [T | undefined, (value: T) => void]
   return [value, next => { apply(key, next); void setValue(next); }];
 }
 
-function Toggle({ name, label, description }: { name: 'keepWithDlc' | 'showDate' | 'showGrades'; label: string; description: string }) {
+function Toggle({ name, label, description }: { name: 'keepWithDlc' | 'showDate' | 'showGrades' | 'notifyUpdates'; label: string; description: string }) {
   const [value, setValue] = useSetting<boolean>(name);
   return <ToggleField label={label} description={description} checked={value !== false} onChange={setValue} />;
+}
+
+function UpdateLine() {
+  const [update, setUpdate] = useState(updates?.current());
+  useEffect(() => updates?.subscribe(() => setUpdate(updates?.current())), []);
+  if (!update) return null;
+  return <Field label={text.newVersion(update.version)} description={text.usingVersion(update.current)}>
+    <DialogButton style={{ padding: '0 16px', whiteSpace: 'nowrap' }} onClick={() => openRelease(update)}>{text.openRelease}</DialogButton>
+  </Field>;
 }
 
 function SettingsPanel() {
@@ -30,6 +43,7 @@ function SettingsPanel() {
   const [badge, setBadge] = useSetting<string>('badgeStyle');
   const [minimum, setMinimum] = useSetting<number>('minAchievements');
   return <>
+    <UpdateLine />
     <DropdownItem label={words.badge} description={words.badgeInfo} selectedOption={badge ?? defaults.badgeStyle}
       rgOptions={[{ data: 'trophy', label: words.trophy }, { data: 'percent', label: words.percent }]}
       onChange={option => setBadge(option.data)} />
@@ -39,6 +53,7 @@ function SettingsPanel() {
     <Toggle name="keepWithDlc" label={words.dlc} description={words.dlcInfo} />
     <Toggle name="showDate" label={words.date} description={words.dateInfo} />
     <Toggle name="showGrades" label={words.grades} description={words.gradesInfo} />
+    <Toggle name="notifyUpdates" label={words.updates} description={words.updatesInfo} />
   </>;
 }
 
@@ -55,11 +70,12 @@ export default definePlugin(async () => {
   const platinums = startPlatinums(() => view.refresh(), language);
   const view = startView({ settings: () => settings, text: () => text, recordOf: appid => platinums.recordOf(appid) });
   refresh = view.refresh;
+  updates = startUpdates(() => settings.notifyUpdates, () => text);
   const unsubscribe = subscribePluginConfig(apply);
   return {
     title: 'Platinum Tracker',
     icon: <svg viewBox="0 0 24 24" width="16" height="16" fill="currentColor"><path d="M6 2h12v2h4v3a5 5 0 0 1-5 5 6 6 0 0 1-3.5 2.8V18H17v3H7v-3h3.5v-3.2A6 6 0 0 1 7 12a5 5 0 0 1-5-5V4h4z" /></svg>,
     content: <SettingsPanel />,
-    onDismount() { refresh = () => {}; unsubscribe(); platinums.stop(); view.stop(); },
+    onDismount() { refresh = () => {}; unsubscribe(); platinums.stop(); view.stop(); updates?.stop(); updates = undefined; },
   };
 });

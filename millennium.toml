@@ -1,7 +1,7 @@
 [plugin]
 id = "local.platinum-tracker"
 name = "Platinum Tracker"
-version = "0.1.0"
+version = "0.2.0"
 author = "Juan Pablo"
 description = "Platinum trophies in the Steam library list and PlayStation trophy grades on achievements."
 
@@ -14,3 +14,6 @@ entry = "frontend/index.tsx"
 
 [compiler]
 output_path = "dist/platinum-tracker.star"
+
+[assets]
+resources = ["millennium.toml"]

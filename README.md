@@ -1,12 +1,16 @@
 # Platinum Tracker
 
-A [Millennium](https://steambrew.app) plugin for people who chase 100%:
+[![Version](https://img.shields.io/github/v/release/JuanPabloDV/platinum-tracker)](https://github.com/JuanPabloDV/platinum-tracker/releases/latest)
+[![Downloads](https://img.shields.io/github/downloads/JuanPabloDV/platinum-tracker/total)](https://github.com/JuanPabloDV/platinum-tracker/releases)
+[![License](https://img.shields.io/github/license/JuanPabloDV/platinum-tracker)](LICENSE)
+
+A [Millennium](https://steambrew.app) plugin that brings platinum trophies to Steam, for people who chase 100%.
+
+![Trophies on the achievements page and in the sort menu](screenshots/achievements.png)
 
 - **Library list:** a platinum trophy (or "100%") next to every game you completed.
 - **Date:** when you completed it, on the game page and when you hover the trophy, with play time and your rarest achievement.
 - **Achievements page:** the bronze, silver, gold or platinum trophy each achievement has on PlayStation. The sort menu can show only one kind, such as gold. Also works in the in-game overlay (Shift+Tab).
-
-![Trophies on the achievements page and in the sort menu](screenshots/achievements.png)
 
 ![Platinum date on the game page](screenshots/game-page.png)
 
@@ -27,6 +31,7 @@ A [Millennium](https://steambrew.app) plugin for people who chase 100%:
 | Keep the trophy when DLC comes out | On | Keeps the trophy while the base game is complete. Does not apply to "100%" |
 | Date on the game page | On | Shows the date next to "Achievements" |
 | Bronze, silver and gold on achievements | On | Shows the PlayStation trophy grades and lets you filter by them in the sort menu |
+| Tell me about new versions | On | Shows one notice per new version and a link in the settings |
 
 ### Good to know
 
@@ -57,6 +62,7 @@ The plugin is written to `dist/platinum-tracker.star`. `npm run check` runs the 
 - Progress and dates come from Steam itself.
 - With trophy grades on, opening a game in the library searches its name on [PSN Trophy Leaders](https://psntrophyleaders.com). If nothing is found, the English name is read from `steamcommunity.com`. Results are cached for 30 days (7 when nothing matched).
 - The cache is in `<Steam install>/millennium/cache/platinum-tracker`. Nothing about your account is sent.
+- With new version notices on, the latest release number is read from `api.github.com` at most once a day. Nothing is downloaded or installed on its own.
 - No Steam files are patched.
 
 ### License
@@ -80,6 +86,7 @@ The plugin is written to `dist/platinum-tracker.star`. `npm run check` runs the 
 | Manter o troféu quando sair DLC | Ligada | Mantém o troféu enquanto o jogo base estiver completo. Não vale para "100%" |
 | Data na página do jogo | Ligada | Mostra a data ao lado de "Conquistas" |
 | Bronze, prata e ouro nas conquistas | Ligada | Mostra os troféus do PlayStation e permite filtrar por eles no menu de ordenação |
+| Avisar sobre versões novas | Ligada | Mostra um aviso por versão nova e um link nas configurações |
 
 ### Bom saber
 
@@ -100,6 +107,7 @@ Precisa do Windows e do [Millennium](https://steambrew.app) na Steam.
 
 - O progresso e as datas vêm da própria Steam.
 - Com os troféus ligados, abrir um jogo na biblioteca pesquisa o nome dele no [PSN Trophy Leaders](https://psntrophyleaders.com). Se nada for encontrado, o nome em inglês é lido no `steamcommunity.com`. O resultado fica guardado por 30 dias (7 quando nada é encontrado).
+- Com o aviso de versões novas ligado, o número da última versão é lido no `api.github.com` no máximo uma vez por dia. Nada é baixado nem instalado sozinho.
 - Nada sobre a sua conta é enviado, e nenhum arquivo da Steam é alterado.
 
 ### Licença

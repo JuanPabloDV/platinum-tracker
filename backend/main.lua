@@ -17,7 +17,7 @@ local function request(url, options)
     options.timeout = 15
     options.follow_redirects = false
     options.verify_ssl = true
-    options.user_agent = "PlatinumTracker/0.1"
+    options.user_agent = "PlatinumTracker"
     local host = url:match("^https://([^/]+)")
     local response, reason = http.request(url, options)
     if not response then error(host .. ": " .. tostring(reason)) end
@@ -26,9 +26,9 @@ local function request(url, options)
     return response.body
 end
 
--- Cache files: trophies_<appid>.json and platinums_<steamid>.json
+-- Cache files: release.json, trophies_<appid>.json and platinums_<steamid>.json
 local function cache_path(name)
-    if type(name) ~= "string" or #name > 40 or not name:match("^%l+_%d+$") then error("Invalid cache name") end
+    if type(name) ~= "string" or #name > 40 or (name ~= "release" and not name:match("^%l+_%d+$")) then error("Invalid cache name") end
     local folder = millennium.steam_path() .. "/millennium/cache/platinum-tracker"
     return folder .. "/" .. name .. ".json", folder
 end
@@ -60,6 +60,23 @@ function getPsnGamePage(slug)
     return request("https://psntrophyleaders.com/game/view/" .. slug)
 end
 
+-- millennium.toml is bundled as an asset, so the version is written only there.
+-- Read once on load: the .star may be replaced while Steam is running.
+local plugin_version
+
+---@ffi
+---@return string
+function getPluginVersion()
+    return plugin_version or error("Plugin version not found")
+end
+
+---@ffi
+---@return string
+function getLatestTag()
+    local body = request("https://api.github.com/repos/JuanPabloDV/platinum-tracker/releases/latest")
+    return body:match('"tag_name"%s*:%s*"([^"]+)"') or error("GitHub returned no release")
+end
+
 ---@ffi
 ---@param name string
 ---@return string
@@ -89,10 +106,12 @@ local defaults = {
     keepWithDlc = true,
     showDate = true,
     showGrades = true,
+    notifyUpdates = true,
 }
 
 return {
     on_load = function()
+        plugin_version = (millennium.assets.read("millennium.toml") or ""):match('\nversion%s*=%s*"([%d%.]+)"')
         for key, value in pairs(defaults) do
             if millennium.config.get(key) == nil then millennium.config.set(key, value) end
         end

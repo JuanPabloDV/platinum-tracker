@@ -22,6 +22,9 @@ const pt = {
   gradeSource: 'Troféu na versão de PlayStation',
   gradeFilter: { bronze: 'Troféus de bronze', silver: 'Troféus de prata', gold: 'Troféus de ouro', platinum: 'Troféu de platina' } as Record<Grade, string>,
   allTrophies: 'Todos os troféus',
+  newVersion: (version: string) => `Versão ${version} disponível`,
+  usingVersion: (version: string) => `Você usa a versão ${version}. Baixe a nova na página do GitHub.`,
+  openRelease: 'Abrir página',
   settings: {
     badge: 'Marca na lista da biblioteca',
     badgeInfo: 'O que aparece ao lado dos jogos com todas as conquistas.',
@@ -36,6 +39,8 @@ const pt = {
     dateInfo: 'Mostra quando você completou o jogo, ao lado de "Conquistas".',
     grades: 'Bronze, prata e ouro nas conquistas',
     gradesInfo: 'Mostra o troféu que cada conquista tem no PlayStation e permite filtrar por ele no menu de ordenação. O nome do jogo é pesquisado no site PSN Trophy Leaders. Jogos sem versão correspondente ficam sem troféu.',
+    updates: 'Avisar sobre versões novas',
+    updatesInfo: 'Consulta o GitHub uma vez por dia. Nada é baixado nem instalado sozinho.',
   },
 };
 
@@ -55,6 +60,9 @@ const en: Text = {
   gradeSource: 'Trophy in the PlayStation version',
   gradeFilter: { bronze: 'Bronze trophies', silver: 'Silver trophies', gold: 'Gold trophies', platinum: 'Platinum trophy' },
   allTrophies: 'All trophies',
+  newVersion: version => `Version ${version} is available`,
+  usingVersion: version => `You have version ${version}. Download the new one from its GitHub page.`,
+  openRelease: 'Open page',
   settings: {
     badge: 'Library list badge',
     badgeInfo: 'What appears next to games with every achievement unlocked.',
@@ -69,6 +77,8 @@ const en: Text = {
     dateInfo: 'Shows when you completed the game, next to "Achievements".',
     grades: 'Bronze, silver and gold on achievements',
     gradesInfo: 'Shows the trophy each achievement has on PlayStation and lets you filter by it in the sort menu. The game name is looked up on PSN Trophy Leaders. Games without a matching version get no trophies.',
+    updates: 'Tell me about new versions',
+    updatesInfo: 'Checks GitHub once a day. Nothing is downloaded or installed on its own.',
   },
 };
 
