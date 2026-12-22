@@ -1,0 +1,16 @@
+[plugin]
+id = "local.platinum-tracker"
+name = "Platinum Tracker"
+version = "0.1.0"
+author = "Juan Pablo"
+description = "Platinum trophies in the Steam library list and PlayStation trophy grades on achievements."
+
+[backend]
+entry = "backend/main.lua"
+sources = ["backend/**/*.lua"]
+
+[frontend]
+entry = "frontend/index.tsx"
+
+[compiler]
+output_path = "dist/platinum-tracker.star"
